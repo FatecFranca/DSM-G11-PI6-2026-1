@@ -317,7 +317,3 @@ HortiVision/
 ```
 
 ---
-
-## Documentação da API
-
-Veja [docs/API.md](docs/API.md) ou acesse o Swagger interativo em `http://localhost:8000/docs`.
