@@ -1,0 +1,67 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f9fafb;
+}
+
+.header {
+  background: white;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0 1.5rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.logoIcone {
+  font-size: 1.4rem;
+}
+
+.logoNome {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.navBtn {
+  background: none;
+  border: none;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #6b7280;
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+
+.navBtn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.navBtn.ativo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.main {
+  flex: 1;
+  padding: 1rem;
+}
