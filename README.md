@@ -15,7 +15,6 @@ Sistema multiplataforma de identificação de frutas e hortaliças por imagem, u
 - [Modelagem do Banco de Dados](#modelagem-do-banco-de-dados)
 - [Computação em Nuvem](#computação-em-nuvem)
 - [Mineração de Dados](#mineração-de-dados)
-- [Cronograma de Sprints](#cronograma-de-sprints)
 - [Como Executar](#como-executar)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Documentação da API](#documentação-da-api)
@@ -228,17 +227,6 @@ O sistema gera naturalmente uma base de dados de identificações com os seguint
 | **Análise de confiança** | Detectar produtos com baixa acurácia recorrente (candidatos a retreino do modelo) |
 | **Clusterização (K-Means)** | Agrupar padrões de uso por turno/funcionário |
 | **Série temporal** | Analisar variação de volume de identificações ao longo do tempo |
-
----
-
-## Cronograma de Sprints
-
-| Sprint | Data | Status | Entregas |
-|--------|------|--------|----------|
-| 1ª Sprint | 27/03/2026 | ✅ Concluída | Escopo, requisitos, modelagem do BD, estrutura do back-end, protótipo web, planejamento de nuvem e mineração |
-| 2ª Sprint | — | 🔄 Em andamento | Mobile, Desktop, integração com modelo CNN real |
-| 3ª Sprint | — | ⏳ Planejada | Deploy em nuvem, CI/CD, análise de dados |
-| 4ª Sprint | — | ⏳ Planejada | Ajustes finais, vídeo de demonstração, entrega |
 
 ---
 
