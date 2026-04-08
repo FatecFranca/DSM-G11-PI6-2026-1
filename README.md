@@ -11,7 +11,6 @@ Sistema multiplataforma de identificação de frutas e hortaliças por imagem, u
 - [Escopo](#escopo)
 - [Requisitos Funcionais](#requisitos-funcionais)
 - [Requisitos Não Funcionais](#requisitos-não-funcionais)
-- [Arquitetura do Sistema](#arquitetura-do-sistema)
 - [Modelagem do Banco de Dados](#modelagem-do-banco-de-dados)
 - [Computação em Nuvem](#computação-em-nuvem)
 - [Mineração de Dados](#mineração-de-dados)
@@ -61,73 +60,12 @@ O HortiVision resolve o problema de identificação manual de frutas e hortaliç
 
 ---
 
-## Arquitetura do Sistema
-
-```mermaid
-flowchart TD
-    subgraph Clientes
-        WEB[🌐 Web\nReact + Vite]
-        MOB[📱 Mobile\nReact Native]
-        DSK[🖥️ Desktop\nElectron]
-    end
-
-    subgraph Backend["Backend (FastAPI :8000)"]
-        AUTH["/auth\nRegistro / Login / JWT"]
-        API["/identificar\n/historico"]
-    end
-
-    subgraph IA["Serviço de IA (FastAPI :8001)"]
-        CNN[CNN Fruits-360\nTensorFlow]
-    end
-
-    DB[(PostgreSQL\n:5432)]
-
-    WEB -->|HTTPS + JWT| AUTH
-    WEB -->|HTTPS + JWT| API
-    MOB -->|HTTPS + JWT| AUTH
-    MOB -->|HTTPS + JWT| API
-    DSK -->|HTTPS + JWT| AUTH
-    DSK -->|HTTPS + JWT| API
-
-    API -->|imagem| CNN
-    CNN -->|produto + confiança| API
-    AUTH --> DB
-    API --> DB
-```
-
-### Fluxo de Identificação
-
-```mermaid
-sequenceDiagram
-    actor F as Funcionário
-    participant C as Cliente (Web/Mobile/Desktop)
-    participant B as Backend API
-    participant IA as Serviço de IA
-    participant DB as PostgreSQL
-
-    F->>C: Login (e-mail + senha)
-    C->>B: POST /auth/login
-    B->>DB: Valida credenciais
-    B-->>C: JWT token
-
-    F->>C: Envia foto do produto
-    C->>B: POST /identificar (imagem + JWT)
-    B->>DB: Cria identificacao (status=processando)
-    B->>IA: POST /predict (imagem)
-    IA-->>B: { produto, código, confiança }
-    B->>DB: Salva resultado_ia + produto
-    B->>DB: Atualiza status=concluido
-    B-->>C: { código PLU, nome, confiança }
-    C-->>F: Exibe resultado
-```
-
----
-
 ## Modelagem do Banco de Dados
 
 ### Diagrama Entidade-Relacionamento
 
 ```mermaid
+%%{init: {'er': {'layoutDirection': 'TB'}}}%%
 erDiagram
     USUARIOS {
         int id PK
