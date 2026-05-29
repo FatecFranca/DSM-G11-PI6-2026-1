@@ -1,8 +1,17 @@
 import { useState, useRef } from 'react'
 import { identificar } from '../api/client'
+import CameraScanner from '../components/CameraScanner'
+import ResultadoCard from '../components/ResultadoCard'
 import styles from './Identificar.module.css'
 
+const MODOS = [
+  { id: 'arquivo', label: 'Arquivo' },
+  { id: 'camera-vivo', label: 'Câmera ao vivo' },
+  { id: 'camera-foto', label: 'Tirar foto' },
+]
+
 export default function Identificar() {
+  const [modo, setModo] = useState('arquivo')
   const [preview, setPreview] = useState(null)
   const [arquivo, setArquivo] = useState(null)
   const [resultado, setResultado] = useState(null)
@@ -48,83 +57,94 @@ export default function Identificar() {
     setArquivo(null)
     setResultado(null)
     setErro(null)
-    inputRef.current.value = ''
+    if (inputRef.current) inputRef.current.value = ''
   }
 
-  const confiancaPct = resultado ? Math.round(resultado.confidence * 100) : 0
+  function trocarModo(novoModo) {
+    setModo(novoModo)
+    setErro(null)
+    setResultado(null)
+    onLimpar()
+  }
+
+  const usaCamera = modo === 'camera-vivo' || modo === 'camera-foto'
 
   return (
     <div className={styles.pagina}>
       <h1 className={styles.titulo}>Identificar Hortaliça</h1>
-      <p className={styles.subtitulo}>Envie uma foto de fruta ou vegetal para identificação automática.</p>
+      <p className={styles.subtitulo}>
+        Use a câmera do celular em tempo real ou envie uma foto do produto.
+      </p>
 
-      <div
-        className={`${styles.dropzone} ${preview ? styles.comPreview : ''}`}
-        onClick={() => !preview && inputRef.current.click()}
-        onDrop={onDrop}
-        onDragOver={e => e.preventDefault()}
-      >
-        {preview ? (
-          <img src={preview} alt="Prévia" className={styles.preview} />
-        ) : (
-          <>
-            <span className={styles.icone}>🌿</span>
-            <p>Arraste uma imagem ou <strong>clique para selecionar</strong></p>
-            <span className={styles.hint}>JPEG, PNG ou WebP — máx. 10 MB</span>
-          </>
-        )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={onArquivo}
-          hidden
-        />
+      <div className={styles.tabs} role="tablist">
+        {MODOS.map(m => (
+          <button
+            key={m.id}
+            type="button"
+            role="tab"
+            aria-selected={modo === m.id}
+            className={`${styles.tab} ${modo === m.id ? styles.tabAtivo : ''}`}
+            onClick={() => trocarModo(m.id)}
+          >
+            {m.label}
+          </button>
+        ))}
       </div>
 
-      {arquivo && (
-        <div className={styles.acoes}>
-          <button className={styles.btnSecundario} onClick={onLimpar}>
-            Limpar
-          </button>
-          <button
-            className={styles.btnPrimario}
-            onClick={onEnviar}
-            disabled={carregando}
+      {usaCamera ? (
+        <CameraScanner
+          key={modo}
+          modo={modo === 'camera-vivo' ? 'ao-vivo' : 'foto'}
+          intervaloMs={2500}
+        />
+      ) : (
+        <>
+          <div
+            className={`${styles.dropzone} ${preview ? styles.comPreview : ''}`}
+            onClick={() => !preview && inputRef.current?.click()}
+            onDrop={onDrop}
+            onDragOver={e => e.preventDefault()}
           >
-            {carregando ? 'Identificando...' : 'Identificar'}
-          </button>
-        </div>
-      )}
-
-      {erro && <p className={styles.erro}>{erro}</p>}
-
-      {resultado && (
-        <div className={styles.card}>
-          <div className={styles.cardHeader}>
-            <span className={styles.cardIcone}>✅</span>
-            <h2>{resultado.product_name}</h2>
-          </div>
-          <div className={styles.cardInfo}>
-            <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Código PLU</span>
-              <span className={styles.infoValor}>{resultado.product_code}</span>
-            </div>
-            <div className={styles.infoItem}>
-              <span className={styles.infoLabel}>Confiança</span>
-              <span className={styles.infoValor}>{confiancaPct}%</span>
-            </div>
-          </div>
-          <div className={styles.barra}>
-            <div
-              className={styles.barraPreenchimento}
-              style={{
-                width: `${confiancaPct}%`,
-                backgroundColor: confiancaPct >= 80 ? '#22c55e' : confiancaPct >= 50 ? '#f59e0b' : '#ef4444',
-              }}
+            {preview ? (
+              <img src={preview} alt="Prévia" className={styles.preview} />
+            ) : (
+              <>
+                <span className={styles.icone}>🌿</span>
+                <p>
+                  Arraste uma imagem ou <strong>clique para selecionar</strong>
+                </p>
+                <span className={styles.hint}>JPEG, PNG ou WebP — máx. 10 MB</span>
+              </>
+            )}
+            <input
+              ref={inputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              capture="environment"
+              onChange={onArquivo}
+              hidden
             />
           </div>
-        </div>
+
+          {arquivo && (
+            <div className={styles.acoes}>
+              <button type="button" className={styles.btnSecundario} onClick={onLimpar}>
+                Limpar
+              </button>
+              <button
+                type="button"
+                className={styles.btnPrimario}
+                onClick={onEnviar}
+                disabled={carregando}
+              >
+                {carregando ? 'Identificando...' : 'Identificar'}
+              </button>
+            </div>
+          )}
+
+          {erro && <p className={styles.erro}>{erro}</p>}
+          <ResultadoCard resultado={resultado} />
+        </>
       )}
     </div>
   )

@@ -2,9 +2,15 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    MODEL_PATH: str = "app/model/weights/fruits360_cnn.h5"
-    USE_MOCK: bool = True  # Set to False once real model weights are loaded
-    IMAGE_SIZE: int = 100  # Fruits-360 images are 100x100
+    MODEL_PATH: str = "app/model/weights/fruits360_cnn.keras"
+    LABELS_PATH: str = "app/model/weights/labels.json"
+    USE_MOCK: bool = False
+    IMAGE_SIZE: int = 100
+
+    DATASET_DIR: str = "data/fruits-360"
+    TRAIN_EPOCHS: int = 15
+    TRAIN_FINE_TUNE_EPOCHS: int = 5
+    TRAIN_BATCH_SIZE: int = 32
 
     class Config:
         env_file = ".env"

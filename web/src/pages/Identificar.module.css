@@ -13,7 +13,33 @@
 
 .subtitulo {
   color: #6b7280;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+}
+
+.tab {
+  flex: 1;
+  min-width: 100px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #4b5563;
+  cursor: pointer;
+}
+
+.tabAtivo {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
 }
 
 .dropzone {
@@ -105,6 +131,17 @@
   border: 1px solid #fecaca;
   border-radius: 8px;
   padding: 0.75rem 1rem;
+}
+
+.avisoDemo {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
 }
 
 .card {

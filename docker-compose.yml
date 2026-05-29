@@ -24,6 +24,10 @@ services:
       - "8001:8001"
     env_file:
       - ./ai-service/.env.example
+    environment:
+      USE_MOCK: "false"
+    volumes:
+      - ./ai-service/app/model/weights:/app/app/model/weights:ro
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +41,9 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/hortivision
       AI_SERVICE_URL: http://ai-service:8001
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    volumes:
+      - ./backend/uploads:/app/uploads
     depends_on:
       db:
         condition: service_healthy

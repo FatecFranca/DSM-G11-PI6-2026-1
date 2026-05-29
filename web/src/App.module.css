@@ -61,6 +61,17 @@
   color: #166534;
 }
 
+.usuario {
+  font-size: 0.8rem;
+  color: #6b7280;
+  padding: 0 0.5rem;
+  align-self: center;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .main {
   flex: 1;
   padding: 1rem;

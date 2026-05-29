@@ -65,22 +65,26 @@ export default function Historico() {
           {registros.map(r => (
             <div key={r.id} className={styles.linha}>
               <span className={styles.id}>{r.id}</span>
-              <span className={styles.nome}>{r.product_name}</span>
+              <span className={styles.nome}>{r.produto_nome ?? '—'}</span>
               <span>
-                <code className={styles.plu}>{r.product_code}</code>
+                <code className={styles.plu}>{r.produto_codigo ?? '—'}</code>
               </span>
               <span>
-                <span
-                  className={styles.badge}
-                  style={{
-                    background: r.confidence >= 0.8 ? '#dcfce7' : r.confidence >= 0.5 ? '#fef9c3' : '#fee2e2',
-                    color: r.confidence >= 0.8 ? '#14532d' : r.confidence >= 0.5 ? '#713f12' : '#7f1d1d',
-                  }}
-                >
-                  {Math.round(r.confidence * 100)}%
-                </span>
+                {r.confianca != null ? (
+                  <span
+                    className={styles.badge}
+                    style={{
+                      background: r.confianca >= 0.8 ? '#dcfce7' : r.confianca >= 0.5 ? '#fef9c3' : '#fee2e2',
+                      color: r.confianca >= 0.8 ? '#14532d' : r.confianca >= 0.5 ? '#713f12' : '#7f1d1d',
+                    }}
+                  >
+                    {Math.round(r.confianca * 100)}%
+                  </span>
+                ) : (
+                  <span className={styles.badge}>—</span>
+                )}
               </span>
-              <span className={styles.data}>{formatarData(r.timestamp)}</span>
+              <span className={styles.data}>{formatarData(r.created_at)}</span>
             </div>
           ))}
         </div>

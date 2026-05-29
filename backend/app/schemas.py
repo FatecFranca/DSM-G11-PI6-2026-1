@@ -4,8 +4,6 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr
 
 
-# ── Auth ──────────────────────────────────────────────────────────────────────
-
 class RegistroRequest(BaseModel):
     nome: str
     email: EmailStr
@@ -31,8 +29,6 @@ class UsuarioResponse(BaseModel):
         from_attributes = True
 
 
-# ── Identificação ─────────────────────────────────────────────────────────────
-
 class ResultadoIdentificacao(BaseModel):
     identificacao_id: int
     produto_codigo: str
@@ -40,6 +36,7 @@ class ResultadoIdentificacao(BaseModel):
     confianca: float
     status: str
     processed_at: Optional[datetime]
+    revisar_manualmente: bool = False
 
     class Config:
         from_attributes = True

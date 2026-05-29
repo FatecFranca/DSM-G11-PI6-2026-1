@@ -180,8 +180,11 @@ docker compose up --build
 ```
 
 Serviços disponíveis:
+- **Web (câmera + upload):** http://localhost:5173/
 - Backend API + Swagger: http://localhost:8000/docs
 - Serviço de IA: http://localhost:8001/docs
+
+Documentação: [Arquitetura](docs/ARCHITECTURE.md) · [Limitações](docs/LIMITATIONS.md)
 
 ### Sem Docker
 
@@ -208,12 +211,26 @@ cd web
 npm install && npm run dev
 ```
 
-### Ativar modelo real (CNN)
+### Treinar a CNN (identificação real)
 
-1. Baixe o Fruits-360 do Kaggle
-2. Treine a CNN (`ai-service/app/model/classifier.py`)
-3. Salve os pesos em `ai-service/app/model/weights/fruits360_cnn.h5`
-4. Defina `USE_MOCK=false` em `ai-service/.env`
+O modo demonstração foi removido. É necessário treinar o modelo antes de identificar frutas.
+
+1. Baixe o [Fruits-360 no Kaggle](https://www.kaggle.com/datasets/moltean/fruits) e extraia em `ai-service/data/fruits-360/`
+2. Siga o guia completo: **[ai-service/TRAINING.md](ai-service/TRAINING.md)**
+
+```powershell
+cd ai-service
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements-train.txt
+python -m app.model.train
+```
+
+3. Reinicie o Docker (a pasta `weights/` é montada automaticamente):
+
+```powershell
+docker compose up --build -d
+```
 
 ---
 
@@ -238,7 +255,9 @@ HortiVision/
 ├── ai-service/               # Serviço de inferência CNN (FastAPI)
 │   └── app/
 │       ├── model/
-│       │   └── classifier.py # Mock + modo real TensorFlow
+│       │   ├── classifier.py # Inferência TensorFlow
+│       │   ├── train.py      # Treino Fruits-360
+│       │   └── weights/      # fruits360_cnn.keras + labels.json
 │       └── routes/
 │           └── predict.py    # POST /predict
 ├── database/

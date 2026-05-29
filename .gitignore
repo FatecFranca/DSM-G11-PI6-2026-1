@@ -18,6 +18,9 @@ ai-service/app/model/weights/
 
 # Dataset (download from Kaggle separately)
 datasets/
+ai-service/data/fruits-360/
+ai-service/data/**/
+!ai-service/data/README.md
 
 # IDE
 .vscode/
@@ -26,6 +29,12 @@ datasets/
 # OS
 .DS_Store
 Thumbs.db
+
+# Uploads e artefatos de teste
+backend/uploads/
+backend/test_uploads/
+test_hortivision.db
+ci_test.db
 
 # Docker
 *.log

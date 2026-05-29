@@ -4,10 +4,12 @@ from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from app.auth import usuario_atual
+from app.config import settings
 from app.db.database import get_db
 from app.db.models import Identificacao, Produto, ResultadoIA, Usuario
 from app.schemas import HistoricoItem, ResultadoIdentificacao
 from app.services.ai_client import classify_image
+from app.services.storage import salvar_imagem
 
 router = APIRouter()
 
@@ -27,9 +29,10 @@ async def identificar(
     if len(image_bytes) > 10 * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Imagem maior que 10 MB.")
 
-    # Cria registro pendente
+    imagem_path = salvar_imagem(usuario.id, file.filename or "foto.jpg", image_bytes)
+
     identificacao = Identificacao(
-        imagem_url=file.filename,
+        imagem_url=imagem_path,
         status="processando",
         usuario_id=usuario.id,
     )
@@ -37,7 +40,6 @@ async def identificar(
     db.commit()
     db.refresh(identificacao)
 
-    # Chama o serviço de IA
     try:
         result = await classify_image(image_bytes, file.filename or "image.jpg")
     except Exception as exc:
@@ -45,7 +47,6 @@ async def identificar(
         db.commit()
         raise HTTPException(status_code=502, detail=f"Serviço de IA indisponível: {exc}") from exc
 
-    # Busca ou cria o produto
     produto = db.query(Produto).filter(Produto.codigo == result["product_code"]).first()
     if not produto:
         produto = Produto(codigo=result["product_code"], nome=result["product_name"])
@@ -53,12 +54,12 @@ async def identificar(
         db.commit()
         db.refresh(produto)
 
-    # Salva o resultado
+    confianca = float(result["confidence"])
     resultado = ResultadoIA(
         identificacao_id=identificacao.id,
         produto_id=produto.id,
-        confianca=result["confidence"],
-        modelo_versao="fruits360-mock-v1",
+        confianca=confianca,
+        modelo_versao=result.get("model_version", "fruits360-cnn-v1"),
     )
     db.add(resultado)
 
@@ -66,13 +67,16 @@ async def identificar(
     identificacao.processed_at = datetime.utcnow()
     db.commit()
 
+    revisar = confianca < settings.CONFIDENCE_WARN_THRESHOLD
+
     return ResultadoIdentificacao(
         identificacao_id=identificacao.id,
         produto_codigo=produto.codigo,
         produto_nome=produto.nome,
-        confianca=float(result["confidence"]),
+        confianca=confianca,
         status=identificacao.status,
         processed_at=identificacao.processed_at,
+        revisar_manualmente=revisar,
     )
 
 
@@ -95,7 +99,7 @@ def historico(
         item = HistoricoItem(
             id=reg.id,
             status=reg.status,
-            imagem_url=reg.imagem_url,
+            imagem_url=f"/uploads/{reg.imagem_url}" if reg.imagem_url else None,
             created_at=reg.created_at,
         )
         if reg.resultado and reg.resultado.produto:

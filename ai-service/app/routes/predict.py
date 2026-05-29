@@ -1,7 +1,7 @@
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
 
-from app.model.classifier import predict
+from app.model.classifier import model_status, predict
 
 router = APIRouter()
 
@@ -12,6 +12,7 @@ class PredictionResponse(BaseModel):
     product_name: str
     product_code: str
     confidence: float
+    model_version: str = "fruits360-cnn-v1"
 
 
 @router.post("/predict", response_model=PredictionResponse)
@@ -32,3 +33,10 @@ async def predict_image(file: UploadFile = File(...)):
         raise HTTPException(status_code=500, detail=f"Prediction failed: {exc}") from exc
 
     return PredictionResponse(**result)
+
+
+@router.get("/health/model")
+def health_model():
+    status = model_status()
+    ready = status["model_exists"] and status["labels_exists"]
+    return {"ready": ready, **status}
