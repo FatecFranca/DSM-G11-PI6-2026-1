@@ -15,12 +15,23 @@ export default function App() {
       setUsuario(null)
       return
     }
+    
+    let isMounted = true
+    
     fetchMe()
-      .then(setUsuario)
-      .catch(() => {
-        clearToken()
-        setAutenticado(false)
+      .then(user => {
+        if (isMounted) setUsuario(user)
       })
+      .catch(() => {
+        if (isMounted) {
+          clearToken()
+          setAutenticado(false)
+        }
+      })
+    
+    return () => {
+      isMounted = false
+    }
   }, [autenticado])
 
   function onSair() {
