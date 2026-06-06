@@ -16,8 +16,6 @@ export default function Historico() {
   const [limit, setLimit] = useState(20)
 
   useEffect(() => {
-    setCarregando(true)
-    setErro(null)
     buscarHistorico(limit)
       .then(setRegistros)
       .catch(e => setErro(e.message))
@@ -34,7 +32,11 @@ export default function Historico() {
         <select
           className={styles.select}
           value={limit}
-          onChange={e => setLimit(Number(e.target.value))}
+          onChange={e => {
+            setCarregando(true)
+            setErro(null)
+            setLimit(Number(e.target.value))
+          }}
         >
           <option value={10}>10 registros</option>
           <option value={20}>20 registros</option>
@@ -48,7 +50,7 @@ export default function Historico() {
 
       {!carregando && !erro && registros.length === 0 && (
         <div className={styles.vazio}>
-          <span>🌱</span>
+          <span aria-hidden="true">HV</span>
           <p>Nenhuma identificação registrada ainda.</p>
         </div>
       )}
@@ -64,12 +66,12 @@ export default function Historico() {
           </div>
           {registros.map(r => (
             <div key={r.id} className={styles.linha}>
-              <span className={styles.id}>{r.id}</span>
-              <span className={styles.nome}>{r.produto_nome ?? '—'}</span>
-              <span>
+              <span className={styles.id} data-label="Registro">#{r.id}</span>
+              <span className={styles.nome} data-label="Produto">{r.produto_nome ?? '—'}</span>
+              <span data-label="Código PLU">
                 <code className={styles.plu}>{r.produto_codigo ?? '—'}</code>
               </span>
-              <span>
+              <span data-label="Confiança">
                 {r.confianca != null ? (
                   <span
                     className={styles.badge}
@@ -84,7 +86,7 @@ export default function Historico() {
                   <span className={styles.badge}>—</span>
                 )}
               </span>
-              <span className={styles.data}>{formatarData(r.created_at)}</span>
+              <span className={styles.data} data-label="Data/Hora">{formatarData(r.created_at)}</span>
             </div>
           ))}
         </div>

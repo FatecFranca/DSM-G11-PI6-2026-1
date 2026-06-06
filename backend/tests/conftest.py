@@ -30,7 +30,14 @@ def client(monkeypatch):
             "model_version": "test-v1",
         }
 
+    async def mock_ai_status():
+        return {
+            "status": "ok",
+            "model_ready": True,
+        }
+
     monkeypatch.setattr("app.routes.identify.classify_image", mock_classify)
+    monkeypatch.setattr("app.routes.identify.get_ai_status", mock_ai_status)
 
     from app.db import models  # noqa: F401
     from app.db.database import Base, engine

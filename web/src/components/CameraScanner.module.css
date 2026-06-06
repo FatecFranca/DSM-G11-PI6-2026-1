@@ -10,7 +10,7 @@
   overflow: hidden;
   background: #111827;
   aspect-ratio: 4 / 3;
-  max-height: 70vh;
+  max-height: 70dvh;
 }
 
 .video {
@@ -89,6 +89,7 @@
 .btnCaptura {
   width: 100%;
   max-width: 320px;
+  min-height: 50px;
   padding: 0.85rem 1.25rem;
   background: #166534;
   color: white;
@@ -114,6 +115,17 @@
   margin: 0;
 }
 
+.btnTentar {
+  min-height: 46px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #166534;
+  border-radius: 8px;
+  color: #166534;
+  background: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .cardResumo {
   display: flex;
   flex-direction: column;
@@ -127,4 +139,31 @@
 .alerta {
   color: #b45309;
   font-size: 0.85rem;
+}
+
+@media (max-width: 480px) {
+  .viewfinder {
+    border-radius: 10px;
+    aspect-ratio: 3 / 4;
+    max-height: min(62dvh, 560px);
+  }
+
+  .overlay {
+    padding: 2.5rem 1rem 1rem;
+  }
+
+  .overlayNome {
+    font-size: 1.25rem;
+  }
+
+  .btnCaptura {
+    max-width: none;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .viewfinder {
+    max-height: 65dvh;
+    aspect-ratio: 16 / 9;
+  }
 }

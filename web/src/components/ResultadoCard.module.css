@@ -33,12 +33,29 @@
   font-weight: 700;
   color: #14532d;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .cardInfo {
   display: flex;
+  flex-wrap: wrap;
   gap: 2rem;
   margin-bottom: 1rem;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .cardInfo {
+    gap: 1rem;
+  }
+
+  .infoItem {
+    flex: 1;
+    min-width: 110px;
+  }
 }
 
 .infoItem {

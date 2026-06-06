@@ -8,12 +8,21 @@ from app.config import settings
 from app.db.database import get_db
 from app.db.models import Identificacao, Produto, ResultadoIA, Usuario
 from app.schemas import HistoricoItem, ResultadoIdentificacao
-from app.services.ai_client import classify_image
+from app.services.ai_client import AIServiceError, classify_image, get_ai_status
 from app.services.storage import salvar_imagem
 
 router = APIRouter()
 
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+@router.get("/status/modelo")
+async def status_modelo():
+    status = await get_ai_status()
+    return {
+        "disponivel": bool(status.get("model_ready")),
+        "status": status.get("status", "unknown"),
+    }
 
 
 @router.post("/identificar", response_model=ResultadoIdentificacao)
@@ -42,10 +51,10 @@ async def identificar(
 
     try:
         result = await classify_image(image_bytes, file.filename or "image.jpg")
-    except Exception as exc:
+    except AIServiceError as exc:
         identificacao.status = "erro"
         db.commit()
-        raise HTTPException(status_code=502, detail=f"Serviço de IA indisponível: {exc}") from exc
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     produto = db.query(Produto).filter(Produto.codigo == result["product_code"]).first()
     if not produto:
