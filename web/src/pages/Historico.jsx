@@ -16,10 +16,25 @@ export default function Historico() {
   const [limit, setLimit] = useState(20)
 
   useEffect(() => {
+    let isMounted = true
+    
+    setCarregando(true)
+    setErro(null)
+    
     buscarHistorico(limit)
-      .then(setRegistros)
-      .catch(e => setErro(e.message))
-      .finally(() => setCarregando(false))
+      .then(data => {
+        if (isMounted) setRegistros(data)
+      })
+      .catch(e => {
+        if (isMounted) setErro(e.message)
+      })
+      .finally(() => {
+        if (isMounted) setCarregando(false)
+      })
+    
+    return () => {
+      isMounted = false
+    }
   }, [limit])
 
   return (
