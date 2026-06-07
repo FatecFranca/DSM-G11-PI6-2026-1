@@ -36,3 +36,12 @@ def test_identificar_com_imagem(client):
 
 def test_health(client):
     assert client.get("/health").status_code == 200
+
+
+def test_status_modelo(client):
+    res = client.get("/api/v1/status/modelo")
+    assert res.status_code == 200
+    assert res.json() == {
+        "disponivel": True,
+        "status": "ok",
+    }

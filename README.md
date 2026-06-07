@@ -184,6 +184,51 @@ Serviços disponíveis:
 - Backend API + Swagger: http://localhost:8000/docs
 - Serviço de IA: http://localhost:8001/docs
 
+### Abrir no celular
+
+1. Conecte o celular e o computador à mesma rede Wi-Fi.
+2. No Windows, descubra o IP do computador:
+
+```powershell
+ipconfig
+```
+
+3. Procure o endereço **IPv4** da rede Wi-Fi, por exemplo `192.168.1.10`.
+4. No navegador do celular, abra `http://SEU-IP:5173`, por exemplo:
+
+```text
+http://192.168.1.10:5173
+```
+
+Se o Firewall do Windows perguntar, permita o acesso em redes privadas. Use
+**Galeria** para escolher uma imagem salva e **Tirar foto** para abrir a câmera
+nativa do aparelho. Por segurança, Chrome e Safari exigem HTTPS para o modo
+**Câmera ao vivo** quando o acesso não é feito por `localhost`; use um endereço
+HTTPS válido para esse modo.
+
+### Testar a câmera ao vivo com HTTPS
+
+O projeto possui um túnel HTTPS temporário para testes. Inicie os serviços com:
+
+```powershell
+docker compose --profile https up --build
+```
+
+Procure no terminal uma linha do serviço `https-tunnel` contendo um endereço
+parecido com:
+
+```text
+https://nome-aleatorio.trycloudflare.com
+```
+
+Abra esse endereço no celular e permita o uso da câmera quando o navegador
+perguntar. O endereço muda quando o túnel é reiniciado e fica publicamente
+acessível enquanto o comando estiver rodando. Para encerrar:
+
+```powershell
+docker compose --profile https down
+```
+
 Documentação: [Arquitetura](docs/ARCHITECTURE.md) · [Limitações](docs/LIMITATIONS.md)
 
 ### Sem Docker
@@ -210,6 +255,9 @@ uvicorn app.main:app --reload --port 8001
 cd web
 npm install && npm run dev
 ```
+
+O Vite está configurado para aceitar conexões da rede local. Sem Docker, mantenha
+também o backend e o serviço de IA em execução antes de acessar pelo celular.
 
 ### Treinar a CNN (identificação real)
 

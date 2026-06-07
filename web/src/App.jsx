@@ -11,6 +11,7 @@ export default function App() {
   const [pagina, setPagina] = useState('identificar')
 
   useEffect(() => {
+    if (!autenticado) return
     if (!autenticado) {
       setUsuario(null)
       return
@@ -54,34 +55,41 @@ export default function App() {
     <div className={styles.app}>
       <header className={styles.header}>
         <div className={styles.logo}>
-          <span className={styles.logoIcone}>🌿</span>
+          <span className={styles.logoIcone} aria-hidden="true">HV</span>
           <span className={styles.logoNome}>HortiVision</span>
         </div>
-        <nav className={styles.nav}>
-          <button
-            type="button"
-            className={`${styles.navBtn} ${pagina === 'identificar' ? styles.ativo : ''}`}
-            onClick={() => setPagina('identificar')}
-          >
-            Identificar
-          </button>
-          <button
-            type="button"
-            className={`${styles.navBtn} ${pagina === 'historico' ? styles.ativo : ''}`}
-            onClick={() => setPagina('historico')}
-          >
-            Histórico
-          </button>
+        <div className={styles.conta}>
           {usuario && <span className={styles.usuario}>{usuario.nome}</span>}
-          <button type="button" className={styles.navBtn} onClick={onSair}>
+          <button type="button" className={styles.sairBtn} onClick={onSair}>
             Sair
           </button>
-        </nav>
+        </div>
       </header>
 
       <main className={styles.main}>
         {pagina === 'identificar' ? <Identificar /> : <Historico />}
       </main>
+
+      <nav className={styles.nav} aria-label="Navegação principal">
+        <button
+          type="button"
+          className={`${styles.navBtn} ${pagina === 'identificar' ? styles.ativo : ''}`}
+          onClick={() => setPagina('identificar')}
+          aria-current={pagina === 'identificar' ? 'page' : undefined}
+        >
+          <span className={styles.navIcone} aria-hidden="true">⌾</span>
+          <span>Identificar</span>
+        </button>
+        <button
+          type="button"
+          className={`${styles.navBtn} ${pagina === 'historico' ? styles.ativo : ''}`}
+          onClick={() => setPagina('historico')}
+          aria-current={pagina === 'historico' ? 'page' : undefined}
+        >
+          <span className={styles.navIcone} aria-hidden="true">≡</span>
+          <span>Histórico</span>
+        </button>
+      </nav>
     </div>
   )
 }

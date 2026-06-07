@@ -1,5 +1,5 @@
 .pagina {
-  min-height: calc(100vh - 60px);
+  min-height: calc(100dvh - 2rem);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -44,6 +44,7 @@
 }
 
 .label input {
+  min-height: 48px;
   padding: 0.6rem 0.75rem;
   border: 1px solid #d1d5db;
   border-radius: 8px;
@@ -58,6 +59,7 @@
 
 .btn {
   margin-top: 0.5rem;
+  min-height: 48px;
   padding: 0.7rem;
   background: #166534;
   color: white;
@@ -92,4 +94,20 @@
   font-size: 0.875rem;
   cursor: pointer;
   text-decoration: underline;
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  .pagina {
+    align-items: flex-start;
+    padding: max(1rem, env(safe-area-inset-top)) 0;
+  }
+
+  .card {
+    min-height: calc(100dvh - 2rem);
+    padding: 1.5rem 1rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
 }

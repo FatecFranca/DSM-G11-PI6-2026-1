@@ -27,6 +27,16 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
 
   const iniciarCamera = useCallback(async () => {
     setErro(null)
+    if (!window.isSecureContext) {
+      setErro(
+        'A câmera ao vivo exige uma conexão HTTPS segura. Neste endereço HTTP, use Tirar foto ou Galeria.',
+      )
+      return
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setErro('Este navegador não oferece câmera ao vivo. Use Tirar foto ou Galeria.')
+      return
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -42,10 +52,11 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
         await videoRef.current.play()
       }
       setCameraAtiva(true)
-    } catch {
-      setErro(
-        'Não foi possível acessar a câmera. Permita o uso no navegador ou use HTTPS no celular.',
-      )
+    } catch (e) {
+      const permissaoNegada = e?.name === 'NotAllowedError' || e?.name === 'SecurityError'
+      setErro(permissaoNegada
+        ? 'A permissão da câmera foi negada. Libere-a nas configurações do site e tente novamente.'
+        : 'Não foi possível iniciar a câmera. Verifique se ela está livre e tente novamente.')
     }
   }, [])
 
@@ -158,6 +169,11 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
       )}
 
       {erro && <p className={styles.erro}>{erro}</p>}
+      {erro && !cameraAtiva && window.isSecureContext && navigator.mediaDevices?.getUserMedia && (
+        <button type="button" className={styles.btnTentar} onClick={iniciarCamera}>
+          Tentar abrir a câmera novamente
+        </button>
+      )}
 
       {resultado && modo === 'foto' && (
         <div className={styles.cardResumo}>
