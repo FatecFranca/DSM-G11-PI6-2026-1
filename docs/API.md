@@ -70,7 +70,7 @@ Retorna dados do usuário autenticado.
 
 ### POST /identificar
 
-Envia uma imagem e retorna o produto identificado pela IA.
+Envia uma imagem, cria a identificação e publica uma tarefa persistente no RabbitMQ.
 
 **Requisição:** `multipart/form-data`
 
@@ -78,15 +78,18 @@ Envia uma imagem e retorna o produto identificado pela IA.
 |-------|---------|---------------------------------------|
 | file  | arquivo | Imagem JPEG, PNG ou WebP (máx. 10 MB) |
 
-**Resposta 200**
+**Resposta 202**
 ```json
 {
   "identificacao_id": 42,
-  "produto_codigo": "4011",
-  "produto_nome": "Banana",
-  "confianca": 0.9871,
-  "status": "concluido",
-  "processed_at": "2026-03-27T12:00:00"
+  "status": "pendente",
+  "created_at": "2026-06-06T10:30:00",
+  "processed_at": null,
+  "produto_codigo": null,
+  "produto_nome": null,
+  "confianca": null,
+  "revisar_manualmente": false,
+  "erro": null
 }
 ```
 
@@ -97,7 +100,26 @@ Envia uma imagem e retorna o produto identificado pela IA.
 | 401    | Token ausente ou inválido     |
 | 413    | Imagem maior que 10 MB        |
 | 415    | Formato não suportado         |
-| 502    | Serviço de IA indisponível    |
+| 503    | RabbitMQ indisponível         |
+
+---
+
+### GET /identificar/{id}
+
+Consulta uma identificação do usuário autenticado. Enquanto o worker executa a
+tarefa, o status será `pendente` ou `processando`. Quando finalizada, a resposta
+contém produto, PLU e confiança. Após as retentativas falharem, o status será
+`erro` e o campo `erro` conterá a causa.
+
+---
+
+### GET /status/mensageria
+
+Retorna a disponibilidade do RabbitMQ.
+
+```json
+{ "disponivel": true, "status": "ok" }
+```
 
 ---
 

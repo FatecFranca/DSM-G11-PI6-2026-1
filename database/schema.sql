@@ -27,7 +27,9 @@ CREATE TABLE IF NOT EXISTS identificacoes (
                  CHECK (status IN ('pendente', 'processando', 'concluido', 'erro')),
     usuario_id   INTEGER      REFERENCES usuarios(id),
     created_at   TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
-    processed_at TIMESTAMP
+    processed_at TIMESTAMP,
+    erro_mensagem TEXT,
+    tentativas   INTEGER      NOT NULL DEFAULT 0
 );
 
 -- Resultado retornado pelo serviço de IA

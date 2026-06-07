@@ -55,11 +55,43 @@ export async function registro(nome, email, senha) {
   return res.json()
 }
 
-export async function identificar(file) {
+const sleep = ms => new Promise(resolve => window.setTimeout(resolve, ms))
+
+export async function consultarIdentificacao(id) {
+  const res = await fetch(`${BASE}/identificar/${id}`, {
+    headers: authHeaders(),
+  })
+  if (res.status === 401) throw new Error('Sua sessão expirou. Entre novamente.')
+  if (res.status === 404) throw new Error('Identificação não encontrada.')
+  if (!res.ok) throw new Error(await parseError(res, 'Erro ao consultar identificação.'))
+  return res.json()
+}
+
+async function aguardarIdentificacao(id, onStatus) {
+  const deadline = Date.now() + 90000
+  let lastStatus = null
+
+  while (Date.now() < deadline) {
+    const data = await consultarIdentificacao(id)
+    if (data.status !== lastStatus) {
+      lastStatus = data.status
+      onStatus?.(data.status)
+    }
+    if (data.status === 'concluido') return data
+    if (data.status === 'erro') {
+      throw new Error(data.erro || 'A identificação falhou após as tentativas automáticas.')
+    }
+    await sleep(1000)
+  }
+
+  throw new Error('A tarefa continua na fila. Consulte o Histórico em alguns instantes.')
+}
+
+export async function identificar(file, onStatus) {
   const form = new FormData()
   form.append('file', file)
   const controller = new AbortController()
-  const timeoutId = window.setTimeout(() => controller.abort(), 45000)
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000)
 
   let res
   try {
@@ -71,7 +103,7 @@ export async function identificar(file) {
     })
   } catch (error) {
     if (error.name === 'AbortError') {
-      throw new Error('A identificação demorou demais. Verifique o serviço de IA e tente novamente.')
+      throw new Error('O envio demorou demais. Verifique os serviços e tente novamente.')
     }
     throw new Error('Não foi possível enviar a imagem. Verifique se os serviços estão em execução.')
   } finally {
@@ -86,11 +118,9 @@ export async function identificar(file) {
   }
   if (!res.ok) throw new Error(await parseError(res, 'Erro ao identificar imagem.'))
 
-  const data = await res.json()
-  if (!data?.produto_nome || data?.confianca == null) {
-    throw new Error('O serviço respondeu sem um resultado de identificação válido.')
-  }
-  return data
+  const task = await res.json()
+  onStatus?.(task.status)
+  return aguardarIdentificacao(task.identificacao_id, onStatus)
 }
 
 export async function buscarStatusModelo() {
@@ -112,5 +142,14 @@ export async function buscarHistorico(limit = 20) {
   })
   if (res.status === 401) throw new Error('Faça login para ver o histórico.')
   if (!res.ok) throw new Error(await parseError(res, 'Erro ao buscar histórico.'))
+  return res.json()
+}
+
+export async function buscarAnalytics() {
+  const res = await fetch(`${BASE}/analytics/resumo`, {
+    headers: authHeaders(),
+  })
+  if (res.status === 401) throw new Error('Faça login para consultar os indicadores.')
+  if (!res.ok) throw new Error(await parseError(res, 'Erro ao carregar mineração de dados.'))
   return res.json()
 }

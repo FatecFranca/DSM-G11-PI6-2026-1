@@ -34,6 +34,7 @@ Thumbs.db
 backend/uploads/
 backend/test_uploads/
 test_hortivision.db
+pytest_hortivision.db*
 ci_test.db
 
 # Docker
@@ -44,3 +45,6 @@ node_modules/
 web/dist/
 mobile/node_modules/
 desktop/node_modules/
+desktop/.npm-cache/
+desktop/.electron-cache/
+desktop/dist/

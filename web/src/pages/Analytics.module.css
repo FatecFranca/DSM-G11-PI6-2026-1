@@ -1,0 +1,158 @@
+.pagina {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.titulo {
+  color: #166534;
+  font-size: 1.8rem;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 1.5rem;
+  color: #6b7280;
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.metricas article,
+.card {
+  padding: 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+}
+
+.metricas article {
+  display: flex;
+  flex-direction: column;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.metricas strong {
+  color: #14532d;
+  font-size: 1.6rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.card h2 {
+  margin-bottom: 1rem;
+  color: #374151;
+  font-size: 1rem;
+}
+
+.card p,
+.estado {
+  color: #6b7280;
+}
+
+.barras {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.barraLinha {
+  display: grid;
+  grid-template-columns: 110px 1fr 30px;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.barraLinha > div {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.barraLinha i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #22c55e;
+}
+
+.timeline {
+  min-height: 150px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+
+.timeline div {
+  min-width: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: #6b7280;
+  font-size: 0.7rem;
+}
+
+.timeline i {
+  width: 24px;
+  border-radius: 5px 5px 0 0;
+  background: #16a34a;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.lista div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #f3f4f6;
+  font-size: 0.82rem;
+}
+
+.nota {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+}
+
+.erro {
+  margin: 2rem auto;
+  max-width: 600px;
+  padding: 1rem;
+  color: #991b1b;
+  background: #fee2e2;
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .pagina {
+    padding: 1.25rem 1rem;
+  }
+
+  .titulo {
+    font-size: 1.5rem;
+  }
+
+  .metricas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

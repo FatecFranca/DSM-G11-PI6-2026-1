@@ -16,6 +16,7 @@ export default function Identificar() {
   const [arquivo, setArquivo] = useState(null)
   const [resultado, setResultado] = useState(null)
   const [carregando, setCarregando] = useState(false)
+  const [statusProcessamento, setStatusProcessamento] = useState(null)
   const [erro, setErro] = useState(null)
   const [modelo, setModelo] = useState(null)
   const inputRef = useRef()
@@ -42,6 +43,7 @@ export default function Identificar() {
     setArquivo(file)
     setPreview(URL.createObjectURL(file))
     setResultado(null)
+    setStatusProcessamento(null)
     setErro(null)
   }
 
@@ -56,18 +58,11 @@ export default function Identificar() {
 
   async function onEnviar() {
     if (!arquivo) return
-    if (modelo && !modelo.disponivel) {
-      setErro(
-        modelo.status === 'waiting_for_model'
-          ? 'O modelo de IA ainda não foi treinado. Instale os pesos do modelo antes de identificar imagens.'
-          : 'O serviço de IA não está disponível. Verifique se todos os serviços estão em execução.',
-      )
-      return
-    }
     setCarregando(true)
+    setStatusProcessamento('enviando')
     setErro(null)
     try {
-      const dados = await identificar(arquivo)
+      const dados = await identificar(arquivo, setStatusProcessamento)
       setResultado(dados)
     } catch (e) {
       setErro(e.message)
@@ -80,6 +75,7 @@ export default function Identificar() {
     setPreview(null)
     setArquivo(null)
     setResultado(null)
+    setStatusProcessamento(null)
     setErro(null)
     if (inputRef.current) inputRef.current.value = ''
     if (cameraInputRef.current) cameraInputRef.current.value = ''
@@ -104,11 +100,11 @@ export default function Identificar() {
 
       {modelo && !modelo.disponivel && (
         <div className={styles.avisoModelo} role="status">
-          <strong>Identificação indisponível</strong>
+          <strong>Serviço de IA indisponível</strong>
           <span>
             {modelo.status === 'waiting_for_model'
-              ? 'O projeto está sem os arquivos do modelo treinado.'
-              : 'O serviço de IA não respondeu.'}
+              ? 'A tarefa pode ser enviada, mas irá para retry/DLQ até o modelo treinado ser instalado.'
+              : 'A tarefa pode ser enviada e será reprocessada automaticamente pela fila.'}
           </span>
         </div>
       )}
@@ -201,11 +197,22 @@ export default function Identificar() {
                 onClick={onEnviar}
                 disabled={carregando}
               >
-                {carregando ? 'Identificando...' : 'Identificar'}
+                {carregando
+                  ? statusProcessamento === 'pendente'
+                    ? 'Aguardando na fila...'
+                    : statusProcessamento === 'processando'
+                      ? 'Processando pela IA...'
+                      : 'Enviando...'
+                  : 'Identificar'}
               </button>
             </div>
           )}
 
+          {carregando && (
+            <p className={styles.statusFila} role="status">
+              Você pode acompanhar esta tarefa no Histórico.
+            </p>
+          )}
           {erro && <p className={styles.erro}>{erro}</p>}
           <ResultadoCard resultado={resultado} />
         </>

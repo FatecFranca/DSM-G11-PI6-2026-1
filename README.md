@@ -14,6 +14,7 @@ Sistema multiplataforma de identificação de frutas e hortaliças por imagem, u
 - [Modelagem do Banco de Dados](#modelagem-do-banco-de-dados)
 - [Computação em Nuvem](#computação-em-nuvem)
 - [Mineração de Dados](#mineração-de-dados)
+- [Mensageria](#mensageria)
 - [Como Executar](#como-executar)
 - [Estrutura do Projeto](#estrutura-do-projeto)
 - [Documentação da API](#documentação-da-api)
@@ -125,18 +126,22 @@ stateDiagram-v2
 
 > Disciplina Satélite — Computação em Nuvem II
 
-### Serviços planejados
+### Arquitetura implementada e equivalente em nuvem
 
-| Serviço | Provedor | Justificativa |
-|---------|----------|---------------|
-| Instância de aplicação (Backend + IA) | AWS EC2 / Railway | Hospedagem dos containers Docker com escala manual |
-| Banco de dados gerenciado | AWS RDS PostgreSQL | Alta disponibilidade, backups automáticos, sem necessidade de gerenciar servidor |
-| Armazenamento de imagens | AWS S3 | Armazenar as imagens enviadas pelos funcionários com URL pública ou privada |
-| Deploy automatizado | GitHub Actions + Railway | CI/CD: a cada push na branch main, o sistema é atualizado automaticamente |
+| Local/Docker | Equivalente em nuvem |
+|--------------|----------------------|
+| 2 réplicas FastAPI + Nginx | Load Balancer + containers com auto scaling |
+| PostgreSQL | RDS / Azure Database / Cloud SQL |
+| MinIO (S3 compatível) | S3 / Blob Storage / Cloud Storage |
+| RabbitMQ | Amazon MQ / Azure Service Bus / serviço AMQP gerenciado |
+| GitHub Actions | CI/CD com testes e validação de build |
 
 ### Justificativa da Arquitetura em Nuvem
 
-A separação entre Back-End e Serviço de IA permite escalar apenas o componente de inferência da CNN em períodos de alta demanda, sem replicar o serviço de autenticação e persistência. O banco de dados gerenciado (RDS) elimina a necessidade de configurar backups e atualizações manualmente.
+A separação entre Back-End, worker e Serviço de IA permite escalar cada componente
+independentemente. O ambiente local demonstra alta disponibilidade com duas réplicas
+da API, balanceamento pelo Nginx, processamento assíncrono e armazenamento de objetos.
+O roteiro de migração está em [deploy/CLOUD.md](deploy/CLOUD.md).
 
 ---
 
@@ -157,7 +162,7 @@ O sistema gera naturalmente uma base de dados de identificações com os seguint
 | `created_at` | Data e hora da identificação |
 | `status` | Resultado do processamento |
 
-### Técnicas planejadas
+### Técnicas implementadas
 
 | Técnica | Objetivo |
 |---------|----------|
@@ -165,6 +170,25 @@ O sistema gera naturalmente uma base de dados de identificações com os seguint
 | **Análise de confiança** | Detectar produtos com baixa acurácia recorrente (candidatos a retreino do modelo) |
 | **Clusterização (K-Means)** | Agrupar padrões de uso por turno/funcionário |
 | **Série temporal** | Analisar variação de volume de identificações ao longo do tempo |
+
+O menu **Dados** apresenta os indicadores, frequências, confiança média, série
+temporal e agrupamentos calculados a partir das identificações armazenadas.
+
+---
+
+## Mensageria
+
+As identificações são processadas de forma assíncrona com RabbitMQ (AMQP):
+
+```text
+Frontend → FastAPI → RabbitMQ → Worker → Serviço de IA
+                    ↘ PostgreSQL ↙
+```
+
+A API responde com HTTP `202` e um ID de acompanhamento. O worker usa mensagens
+persistentes, confirmação manual, até 3 retentativas e uma Dead Letter Queue para
+falhas definitivas. Consulte [docs/MESSAGING.md](docs/MESSAGING.md) para a
+topologia completa e instruções do painel RabbitMQ.
 
 ---
 
@@ -181,8 +205,11 @@ docker compose up --build
 
 Serviços disponíveis:
 - **Web (câmera + upload):** http://localhost:5173/
-- Backend API + Swagger: http://localhost:8000/docs
+- Backend API 1 + Swagger: http://localhost:8100/docs
+- Backend API 2 + Swagger: http://localhost:8101/docs
 - Serviço de IA: http://localhost:8001/docs
+- RabbitMQ Management: http://localhost:15672 (`hortivision` / `hortivision`)
+- MinIO Console: http://localhost:9001 (`hortivision` / `hortivision123`)
 
 ### Abrir no celular
 
@@ -298,6 +325,8 @@ HortiVision/
 │       ├── routes/
 │       │   ├── auth.py       # /auth/registro, /auth/login, /auth/me
 │       │   └── identify.py   # /identificar, /historico
+│       ├── messaging.py      # Exchanges, filas, publicação e health check
+│       ├── worker.py         # Consumidor RabbitMQ e processamento assíncrono
 │       └── services/
 │           └── ai_client.py  # Cliente HTTP para o serviço de IA
 ├── ai-service/               # Serviço de inferência CNN (FastAPI)
@@ -313,11 +342,12 @@ HortiVision/
 │   └── migrations/
 │       ├── 001_initial.sql
 │       └── 002_refactor_schema.sql
-├── web/                      # Frontend web (React + Vite)
-├── mobile/                   # App mobile (React Native) — em desenvolvimento
-├── desktop/                  # App desktop (Electron) — em desenvolvimento
+├── web/                      # Frontend React, responsivo e PWA instalável
+├── desktop/                  # Aplicativo desktop Electron
+├── deploy/                   # Guia e variáveis para migração à nuvem
 ├── docs/
-│   └── API.md                # Referência completa da API
+│   ├── API.md                # Referência completa da API
+│   └── MESSAGING.md          # Retry, DLQ, ACK e escalabilidade
 └── docker-compose.yml
 ```
 
