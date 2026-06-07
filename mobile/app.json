@@ -31,6 +31,12 @@
     "plugins": [
       "expo-secure-store",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Permita que o HortiVision use a camera para identificar produtos."
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Permita o acesso às fotos para identificar produtos.",
