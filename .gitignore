@@ -44,6 +44,10 @@ ci_test.db
 node_modules/
 web/dist/
 mobile/node_modules/
+mobile/.expo/
+mobile/dist-android-test/
+.npm-cache-mobile/
+.expo-local/
 desktop/node_modules/
 desktop/.npm-cache/
 desktop/.electron-cache/
