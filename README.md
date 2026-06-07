@@ -211,6 +211,20 @@ Serviços disponíveis:
 - RabbitMQ Management: http://localhost:15672 (`hortivision` / `hortivision`)
 - MinIO Console: http://localhost:9001 (`hortivision` / `hortivision123`)
 
+### Aplicativo mobile nativo
+
+O app Android/iOS fica em `mobile/` e usa React Native + Expo.
+
+```powershell
+cd mobile
+npm install
+npm start
+```
+
+No celular, instale o **Expo Go**, leia o QR Code e informe o endereço da API
+como `http://IP-DO-PC:8100`. Consulte [mobile/README.md](mobile/README.md)
+para o passo a passo completo e geração de APK.
+
 ### Abrir no celular
 
 1. Conecte o celular e o computador à mesma rede Wi-Fi.
@@ -343,6 +357,7 @@ HortiVision/
 │       ├── 001_initial.sql
 │       └── 002_refactor_schema.sql
 ├── web/                      # Frontend React, responsivo e PWA instalável
+├── mobile/                   # Aplicativo Android/iOS em React Native + Expo
 ├── desktop/                  # Aplicativo desktop Electron
 ├── deploy/                   # Guia e variáveis para migração à nuvem
 ├── docs/
