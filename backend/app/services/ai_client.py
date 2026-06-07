@@ -9,7 +9,7 @@ class AIServiceError(Exception):
 
 async def classify_image(image_bytes: bytes, filename: str) -> dict:
     """Forward image to the AI service and return classification result."""
-    async with httpx.AsyncClient(timeout=30.0) as client:
+    async with httpx.AsyncClient(timeout=120.0) as client:
         try:
             response = await client.post(
                 f"{settings.AI_SERVICE_URL}/predict",
@@ -24,7 +24,7 @@ async def classify_image(image_bytes: bytes, filename: str) -> dict:
                 detail = None
             raise AIServiceError(detail or "O serviço de IA recusou a imagem.") from exc
         except httpx.TimeoutException as exc:
-            raise AIServiceError("A identificação demorou mais de 30 segundos.") from exc
+            raise AIServiceError("A identificação demorou mais de 120 segundos.") from exc
         except httpx.RequestError as exc:
             raise AIServiceError("Não foi possível conectar ao serviço de IA.") from exc
 

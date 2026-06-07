@@ -21,7 +21,8 @@ npm start
 ```
 
 5. Leia o QR Code com o Expo Go.
-6. Na tela de login, informe `http://IP-DO-PC:8100`.
+6. Faça login. Se precisar trocar o endereço da API, toque em **Configurações**
+   e informe `http://IP-DO-PC:8100`.
 
 O endereço e o token são salvos no armazenamento seguro do aparelho. HTTP local
 funciona para desenvolvimento com Expo Go; um APK publicado deve usar uma API
