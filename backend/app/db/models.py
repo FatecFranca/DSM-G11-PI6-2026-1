@@ -43,6 +43,8 @@ class Identificacao(Base):
     usuario_id   = Column(Integer, ForeignKey("usuarios.id"))
     created_at   = Column(DateTime, default=datetime.utcnow)
     processed_at = Column(DateTime, nullable=True)
+    erro_mensagem = Column(Text, nullable=True)
+    tentativas    = Column(Integer, default=0, nullable=False)
 
     usuario   = relationship("Usuario", back_populates="identificacoes")
     resultado = relationship("ResultadoIA", back_populates="identificacao", uselist=False)

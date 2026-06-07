@@ -1,0 +1,3 @@
+ALTER TABLE identificacoes
+    ADD COLUMN IF NOT EXISTS erro_mensagem TEXT,
+    ADD COLUMN IF NOT EXISTS tentativas INTEGER NOT NULL DEFAULT 0;

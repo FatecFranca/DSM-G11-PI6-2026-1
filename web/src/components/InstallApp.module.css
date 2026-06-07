@@ -1,0 +1,17 @@
+.btn {
+  min-height: 36px;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #86efac;
+  border-radius: 8px;
+  color: #166534;
+  background: #f0fdf4;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .btn {
+    display: none;
+  }
+}

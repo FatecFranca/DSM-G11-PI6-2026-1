@@ -13,6 +13,7 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
   const [erro, setErro] = useState(null)
   const [resultado, setResultado] = useState(null)
   const [carregando, setCarregando] = useState(false)
+  const [statusProcessamento, setStatusProcessamento] = useState(null)
 
   const pararCamera = useCallback(() => {
     if (streamRef.current) {
@@ -86,17 +87,19 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
 
     ocupadoRef.current = true
     setCarregando(true)
+    setStatusProcessamento('enviando')
     setErro(null)
 
     try {
       const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' })
-      const dados = await identificar(file)
+      const dados = await identificar(file, setStatusProcessamento)
       setResultado(dados)
     } catch (e) {
       setErro(e.message)
     } finally {
       ocupadoRef.current = false
       setCarregando(false)
+      setStatusProcessamento(null)
     }
   }, [capturarFrame])
 
@@ -144,7 +147,9 @@ export default function CameraScanner({ modo = 'ao-vivo', intervaloMs = 2500 }) 
         )}
 
         {carregando && modo === 'ao-vivo' && (
-          <div className={styles.scanning}>Analisando...</div>
+          <div className={styles.scanning}>
+            {statusProcessamento === 'pendente' ? 'Na fila...' : 'Analisando...'}
+          </div>
         )}
       </div>
 

@@ -1,0 +1,19 @@
+{
+  "name": "HortiVision",
+  "short_name": "HortiVision",
+  "description": "Identificação de frutas e hortaliças por imagem.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f9fafb",
+  "theme_color": "#166534",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -29,14 +29,16 @@ class UsuarioResponse(BaseModel):
         from_attributes = True
 
 
-class ResultadoIdentificacao(BaseModel):
+class IdentificacaoResponse(BaseModel):
     identificacao_id: int
-    produto_codigo: str
-    produto_nome: str
-    confianca: float
     status: str
-    processed_at: Optional[datetime]
+    created_at: datetime
+    processed_at: Optional[datetime] = None
+    produto_codigo: Optional[str] = None
+    produto_nome: Optional[str] = None
+    confianca: Optional[float] = None
     revisar_manualmente: bool = False
+    erro: Optional[str] = None
 
     class Config:
         from_attributes = True
