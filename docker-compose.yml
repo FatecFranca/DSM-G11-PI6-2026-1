@@ -69,6 +69,8 @@ services:
       - ./ai-service/.env.example
     environment:
       USE_MOCK: "false"
+      CONFIDENCE_THRESHOLD: "0.85"
+      TOP_K: "3"
     volumes:
       - ./ai-service/app/model/weights:/app/app/model/weights:ro
   migrate:

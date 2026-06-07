@@ -5,25 +5,44 @@ from pathlib import Path
 import tensorflow as tf
 
 from app.config import settings
+from app.model.build_model import create_model, compile_for_fine_tune
 
 
-def build_model(num_classes: int, image_size: int) -> tf.keras.Model:
+def build_augmentation() -> tf.keras.Sequential:
+    """Pipeline pesado de augmentation — essencial pra generalizar do Fruits-360
+    (fotos de estúdio) para fotos reais de celular.
+    """
     return tf.keras.Sequential(
         [
-            tf.keras.layers.InputLayer(input_shape=(image_size, image_size, 3)),
-            tf.keras.layers.Rescaling(1.0 / 255),
-            tf.keras.layers.Conv2D(32, 3, activation="relu"),
-            tf.keras.layers.MaxPooling2D(),
-            tf.keras.layers.Conv2D(64, 3, activation="relu"),
-            tf.keras.layers.MaxPooling2D(),
-            tf.keras.layers.Conv2D(128, 3, activation="relu"),
-            tf.keras.layers.MaxPooling2D(),
-            tf.keras.layers.Flatten(),
-            tf.keras.layers.Dense(256, activation="relu"),
-            tf.keras.layers.Dropout(0.5),
-            tf.keras.layers.Dense(num_classes, activation="softmax"),
-        ]
+            tf.keras.layers.RandomFlip("horizontal_and_vertical"),
+            tf.keras.layers.RandomRotation(0.25),
+            tf.keras.layers.RandomZoom(0.2),
+            tf.keras.layers.RandomTranslation(0.1, 0.1),
+            tf.keras.layers.RandomBrightness(0.25),
+            tf.keras.layers.RandomContrast(0.25),
+        ],
+        name="augmentation",
     )
+
+
+def build_transfer_model(num_classes: int, image_size: int):
+    """MobileNetV2 (pre-trained em ImageNet) + augmentation + classifier."""
+    augmentation = build_augmentation()
+    backbone_model, base = create_model(num_classes=num_classes, image_size=image_size)
+
+    inputs = tf.keras.Input(shape=(image_size, image_size, 3))
+    x = augmentation(inputs)
+    # MobileNetV2 espera valores em [-1, 1]. Rescaling é camada Keras nativa
+    # (serializa entre versões; evita TFOpLambda do preprocess_input).
+    x = tf.keras.layers.Rescaling(scale=1.0 / 127.5, offset=-1.0)(x)
+    outputs = backbone_model(x)
+    model = tf.keras.Model(inputs, outputs)
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=1e-3),
+        loss="sparse_categorical_crossentropy",
+        metrics=["accuracy"],
+    )
+    return model, backbone_model, base
 
 
 def load_dataset(
@@ -141,11 +160,8 @@ def main() -> None:
     val_ds = prepare_dataset(val_ds)
 
     print(f"Found {len(class_names)} classes.")
-    model = build_model(num_classes=len(class_names), image_size=args.image_size)
-    model.compile(
-        optimizer="adam",
-        loss="sparse_categorical_crossentropy",
-        metrics=["accuracy"],
+    model, backbone_model, base = build_transfer_model(
+        num_classes=len(class_names), image_size=args.image_size
     )
     model.summary()
 
@@ -155,20 +171,43 @@ def main() -> None:
     labels_path.parent.mkdir(parents=True, exist_ok=True)
 
     callbacks = [
-        tf.keras.callbacks.EarlyStopping(monitor="val_loss", patience=3, restore_best_weights=True),
+        tf.keras.callbacks.EarlyStopping(
+            monitor="val_accuracy",
+            mode="max",
+            patience=4,
+            restore_best_weights=True,
+        ),
         tf.keras.callbacks.ModelCheckpoint(
             filepath=str(model_path),
             save_best_only=True,
-            monitor="val_loss",
+            monitor="val_accuracy",
+            mode="max",
         ),
     ]
 
+    print("==> Fase 1: treinando apenas o classifier (backbone congelado).")
     model.fit(
         train_ds,
         validation_data=val_ds,
         epochs=args.epochs,
         callbacks=callbacks,
     )
+
+    fine_tune_epochs = int(getattr(settings, "TRAIN_FINE_TUNE_EPOCHS", 0) or 0)
+    if fine_tune_epochs > 0:
+        print(f"==> Fase 2: fine-tuning das últimas 30 camadas por {fine_tune_epochs} epochs.")
+        compile_for_fine_tune(backbone_model, base, learning_rate=1e-5)
+        model.compile(
+            optimizer=tf.keras.optimizers.Adam(learning_rate=1e-5),
+            loss="sparse_categorical_crossentropy",
+            metrics=["accuracy"],
+        )
+        model.fit(
+            train_ds,
+            validation_data=val_ds,
+            epochs=fine_tune_epochs,
+            callbacks=callbacks,
+        )
 
     print("Saving trained model and label map...")
     model.save(model_path)

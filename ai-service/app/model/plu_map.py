@@ -1,6 +1,7 @@
-"""Mapeia nomes de classe do Fruits-360 para códigos PLU."""
+"""Mapeia nomes de classe do Fruits-360 para códigos PLU e famílias PT-BR."""
 
 import csv
+import re
 from pathlib import Path
 
 PLU_CSV = Path(__file__).parent / "plu_overrides.csv"
@@ -63,11 +64,11 @@ def plu_for_class(class_name: str, index: int) -> str:
     lowered = class_name.lower().replace("_", " ")
 
     for keyword, code in _load_csv_overrides().items():
-        if keyword in lowered:
+        if re.search(r"\b" + re.escape(keyword) + r"\b", lowered):
             return code
 
     for hint, code in PLU_HINTS:
-        if hint in lowered:
+        if re.search(r"\b" + re.escape(hint) + r"\b", lowered):
             return code
 
     return f"{4300 + index:04d}"
@@ -75,3 +76,105 @@ def plu_for_class(class_name: str, index: int) -> str:
 
 def display_name(class_name: str) -> str:
     return class_name.replace("_", " ").strip()
+
+
+# Mapa de famílias PT-BR. A ordem importa: padrões mais específicos primeiro.
+FAMILY_PTBR: list[tuple[str, str]] = [
+    ("bell pepper", "Pimentão"),
+    ("passion fruit", "Maracujá"),
+    ("dragon fruit", "Pitaia"),
+    ("sugar apple", "Fruta-do-conde"),
+    ("custard apple", "Fruta-do-conde"),
+    ("strawberry", "Morango"),
+    ("banana", "Banana"),
+    ("apple", "Maçã"),
+    ("orange", "Laranja"),
+    ("lemon", "Limão"),
+    ("lime", "Lima"),
+    ("grape", "Uva"),
+    ("grapefruit", "Toranja"),
+    ("pineapple", "Abacaxi"),
+    ("watermelon", "Melancia"),
+    ("melon", "Melão"),
+    ("cantaloupe", "Melão Cantaloupe"),
+    ("mango", "Manga"),
+    ("mangostan", "Mangostão"),
+    ("carrot", "Cenoura"),
+    ("tomato", "Tomate"),
+    ("avocado", "Abacate"),
+    ("pear", "Pera"),
+    ("peach", "Pêssego"),
+    ("cucumber", "Pepino"),
+    ("potato", "Batata"),
+    ("onion", "Cebola"),
+    ("pepper", "Pimentão"),
+    ("chili", "Pimenta"),
+    ("kiwi", "Kiwi"),
+    ("blueberry", "Mirtilo"),
+    ("raspberry", "Framboesa"),
+    ("blackberry", "Amora"),
+    ("cranberry", "Cranberry"),
+    ("redcurrant", "Groselha"),
+    ("cherry", "Cereja"),
+    ("plum", "Ameixa"),
+    ("cabbage", "Repolho"),
+    ("broccoli", "Brócolis"),
+    ("lettuce", "Alface"),
+    ("corn", "Milho"),
+    ("eggplant", "Berinjela"),
+    ("zucchini", "Abobrinha"),
+    ("quince", "Marmelo"),
+    ("pomegranate", "Romã"),
+    ("papaya", "Mamão"),
+    ("coconut", "Coco"),
+    ("fig", "Figo"),
+    ("guava", "Goiaba"),
+    ("almond", "Amêndoa"),
+    ("walnut", "Noz"),
+    ("hazelnut", "Avelã"),
+    ("pecan", "Noz pecã"),
+    ("pistachio", "Pistache"),
+    ("chestnut", "Castanha"),
+    ("nut", "Nozes"),
+    ("apricot", "Damasco"),
+    ("nectarine", "Nectarina"),
+    ("ginger", "Gengibre"),
+    ("garlic", "Alho"),
+    ("beetroot", "Beterraba"),
+    ("cauliflower", "Couve-flor"),
+    ("pumpkin", "Abóbora"),
+    ("dates", "Tâmara"),
+    ("physalis", "Physalis"),
+    ("kaki", "Caqui"),
+    ("persimmon", "Caqui"),
+    ("tamarillo", "Tomate-de-árvore"),
+    ("lychee", "Lichia"),
+    ("rambutan", "Rambutan"),
+    ("salak", "Salak"),
+    ("granadilla", "Granadilha"),
+    ("clementine", "Clementina"),
+    ("tangelo", "Tangelo"),
+    ("mandarine", "Tangerina"),
+    ("mulberry", "Amora"),
+    ("huckleberry", "Huckleberry"),
+    ("pepino", "Pepino-doce"),
+    ("kohlrabi", "Couve-rábano"),
+    ("kumquats", "Kumquat"),
+    ("limes", "Lima"),
+]
+
+
+def family_name(class_name: str) -> str:
+    """Reduz 'Apple Crimson Snow 1' → 'Maçã' (PT-BR).
+
+    Usa word boundary (regex) para evitar matches indevidos
+    (ex: 'apple' não casa com 'pineapple').
+    """
+    cleaned = re.sub(r"\s+\d+$", "", class_name.replace("_", " ")).strip()
+    lowered = cleaned.lower()
+    for keyword, ptbr in FAMILY_PTBR:
+        pattern = r"\b" + re.escape(keyword) + r"\b"
+        if re.search(pattern, lowered):
+            return ptbr
+    return cleaned
+

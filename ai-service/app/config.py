@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     BATCH_SIZE: int = 16
     EPOCHS: int = 20
     VALIDATION_SPLIT: float = 0.2
+    CONFIDENCE_THRESHOLD: float = 0.6
+    TOP_K: int = 3
 
     # Backward-compatible names used by newer training helpers.
     DATASET_DIR: str = "./data/fruits-360"

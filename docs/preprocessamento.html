@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>HortiVision — Pré-processamento de Dados</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #fff;
+      padding: 48px 64px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 2px solid #2d6a4f;
+      padding-bottom: 16px;
+      margin-bottom: 32px;
+    }
+
+    header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #2d6a4f;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      color: #555;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #2d6a4f;
+      margin: 32px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #d8ead2;
+    }
+
+    h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin: 20px 0 6px;
+    }
+
+    p { margin-bottom: 10px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .info-card {
+      background: #f4f9f6;
+      border: 1px solid #c8e6c9;
+      border-radius: 6px;
+      padding: 12px 16px;
+    }
+
+    .info-card .label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #2d6a4f;
+      margin-bottom: 2px;
+    }
+
+    .info-card .value {
+      font-size: 13px;
+      color: #1a1a1a;
+    }
+
+    pre {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 8px;
+      padding: 20px 24px;
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .kw   { color: #cba6f7; }
+    .fn   { color: #89b4fa; }
+    .st   { color: #a6e3a1; }
+    .cm   { color: #6c7086; font-style: italic; }
+    .nb   { color: #fab387; }
+    .op   { color: #89dceb; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 12px;
+    }
+
+    th {
+      background: #2d6a4f;
+      color: #fff;
+      text-align: left;
+      padding: 8px 12px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e8f5e9;
+    }
+
+    tr:nth-child(even) td { background: #f4f9f6; }
+
+    .step-list {
+      counter-reset: steps;
+      list-style: none;
+      padding: 0;
+    }
+
+    .step-list li {
+      counter-increment: steps;
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      align-items: flex-start;
+    }
+
+    .step-list li::before {
+      content: counter(steps);
+      background: #2d6a4f;
+      color: #fff;
+      border-radius: 50%;
+      min-width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e8f5e9;
+      color: #2d6a4f;
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+    }
+
+    @media print {
+      body { padding: 24px 40px; }
+      pre { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>HortiVision — Pré-processamento de Dados</h1>
+  <p>Projeto Integrador · 6º Semestre DSM · FATEC Franca &nbsp;|&nbsp; Dataset: Fruits-360 (Kaggle)</p>
+</header>
+
+<!-- 1. VISÃO GERAL -->
+<h2>1. Visão Geral</h2>
+
+<p>
+  O HortiVision utiliza o dataset <strong>Fruits-360</strong> disponível no Kaggle para treinar
+  uma Rede Neural Convolucional (CNN) capaz de identificar frutas e hortaliças a partir de imagens
+  capturadas em ponto de venda.
+</p>
+
+<div class="info-grid">
+  <div class="info-card">
+    <div class="label">Dataset</div>
+    <div class="value">Fruits-360 (Kaggle)</div>
+  </div>
+  <div class="info-card">
+    <div class="label">Total de classes</div>
+    <div class="value">131 frutas e hortaliças</div>
+  </div>
+  <div class="info-card">
+    <div class="label">Dimensão padrão das imagens</div>
+    <div class="value">100 × 100 pixels · RGB</div>
+  </div>
+  <div class="info-card">
+    <div class="label">Modelo de saída</div>
+    <div class="value">CNN Keras/TensorFlow (.h5)</div>
+  </div>
+</div>
+
+<!-- 2. DEPENDÊNCIAS -->
+<h2>2. Dependências</h2>
+
+<table>
+  <thead>
+    <tr><th>Biblioteca</th><th>Versão</th><th>Função no pré-processamento</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pillow (PIL)</td><td>10.3.0</td><td>Abertura, conversão de formato e redimensionamento de imagens</td></tr>
+    <tr><td>NumPy</td><td>1.26.4</td><td>Conversão para array, normalização e reshape</td></tr>
+    <tr><td>TensorFlow / Keras</td><td>2.16.1</td><td>Carregamento do modelo e inferência</td></tr>
+  </tbody>
+</table>
+
+<!-- 3. CÓDIGO -->
+<h2>3. Código de Pré-processamento</h2>
+
+<p>
+  O pré-processamento é executado a cada imagem recebida pelo serviço de IA antes de ser
+  enviada para inferência na CNN. O pipeline é composto por quatro etapas sequenciais:
+</p>
+
+<pre><span class="kw">import</span> io
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> PIL <span class="kw">import</span> Image
+
+IMAGE_SIZE <span class="op">=</span> <span class="nb">100</span>  <span class="cm"># Fruits-360 usa imagens 100x100px</span>
+
+
+<span class="kw">def</span> <span class="fn">preprocessar_imagem</span>(image_bytes: <span class="nb">bytes</span>) -> np.ndarray:
+    <span class="st">"""
+    Pré-processamento de imagem para inferência na CNN.
+    Dataset: Fruits-360 (Kaggle) — 131 classes, imagens 100x100 RGB.
+
+    Parâmetro:
+        image_bytes: imagem bruta em bytes (JPEG, PNG ou WebP)
+
+    Retorno:
+        Array NumPy de shape (1, 100, 100, 3) com valores em [0.0, 1.0]
+    """</span>
+
+    <span class="cm"># 1. Abre a imagem e converte para RGB</span>
+    img <span class="op">=</span> Image.<span class="fn">open</span>(io.<span class="fn">BytesIO</span>(image_bytes)).<span class="fn">convert</span>(<span class="st">"RGB"</span>)
+
+    <span class="cm"># 2. Redimensiona para 100x100px (padrão do Fruits-360)</span>
+    img <span class="op">=</span> img.<span class="fn">resize</span>((IMAGE_SIZE, IMAGE_SIZE))
+
+    <span class="cm"># 3. Normaliza pixel values de [0, 255] → [0.0, 1.0]</span>
+    arr <span class="op">=</span> np.<span class="fn">array</span>(img, dtype<span class="op">=</span><span class="st">"float32"</span>) <span class="op">/</span> <span class="nb">255.0</span>
+
+    <span class="cm"># 4. Adiciona dimensão de batch: (100, 100, 3) → (1, 100, 100, 3)</span>
+    arr <span class="op">=</span> np.<span class="fn">expand_dims</span>(arr, axis<span class="op">=</span><span class="nb">0</span>)
+
+    <span class="kw">return</span> arr</pre>
+
+<!-- 4. EXPLICAÇÃO DAS ETAPAS -->
+<h2>4. Explicação das Etapas</h2>
+
+<ul class="step-list">
+  <li>
+    <div>
+      <strong>Conversão para RGB</strong><br>
+      Garante que a imagem sempre tenha exatamente 3 canais de cor (R, G, B),
+      independentemente do formato de entrada. Imagens JPEG, PNG e WebP — incluindo
+      aquelas com canal alpha (transparência) — são normalizadas para RGB antes de
+      qualquer processamento.
+    </div>
+  </li>
+  <li>
+    <div>
+      <strong>Redimensionamento para 100 × 100 px</strong><br>
+      O dataset Fruits-360 padroniza todas as imagens em 100 × 100 pixels.
+      O redimensionamento garante que a imagem de entrada tenha exatamente o mesmo
+      shape esperado pela camada de entrada da CNN, independentemente da resolução
+      original da foto.
+    </div>
+  </li>
+  <li>
+    <div>
+      <strong>Normalização dos valores de pixel</strong><br>
+      Os valores de cada pixel são convertidos de inteiros no intervalo
+      <code>[0, 255]</code> para ponto flutuante no intervalo <code>[0.0, 1.0]</code>
+      (divisão por 255). Essa normalização acelera a convergência durante o treinamento
+      e é uma prática padrão para redes convolucionais treinadas com imagens RGB.
+    </div>
+  </li>
+  <li>
+    <div>
+      <strong>Adição da dimensão de batch</strong><br>
+      O método <code>model.predict()</code> do Keras espera um array de shape
+      <code>(batch_size, height, width, channels)</code>. Como a inferência ocorre
+      imagem a imagem, <code>np.expand_dims(arr, axis=0)</code> transforma o shape
+      de <code>(100, 100, 3)</code> para <code>(1, 100, 100, 3)</code>, representando
+      um lote de uma única imagem.
+    </div>
+  </li>
+</ul>
+
+<!-- 5. FLUXO RESUMIDO -->
+<h2>5. Fluxo Resumido</h2>
+
+<table>
+  <thead>
+    <tr><th>Etapa</th><th>Entrada</th><th>Saída</th><th>Operação</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="tag">1</span> Conversão</td>
+      <td>Imagem bruta (qualquer formato)</td>
+      <td>Imagem RGB</td>
+      <td><code>Image.open().convert("RGB")</code></td>
+    </tr>
+    <tr>
+      <td><span class="tag">2</span> Resize</td>
+      <td>Imagem RGB (resolução variável)</td>
+      <td>Imagem 100×100 RGB</td>
+      <td><code>img.resize((100, 100))</code></td>
+    </tr>
+    <tr>
+      <td><span class="tag">3</span> Normalização</td>
+      <td>Array int [0, 255] · shape (100, 100, 3)</td>
+      <td>Array float [0.0, 1.0] · shape (100, 100, 3)</td>
+      <td><code>np.array(img, dtype="float32") / 255.0</code></td>
+    </tr>
+    <tr>
+      <td><span class="tag">4</span> Batch</td>
+      <td>Array shape (100, 100, 3)</td>
+      <td>Array shape (1, 100, 100, 3)</td>
+      <td><code>np.expand_dims(arr, axis=0)</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<footer>
+  HortiVision · FATEC Franca · DSM 6º Semestre · 2025
+</footer>
+
+</body>
+</html>

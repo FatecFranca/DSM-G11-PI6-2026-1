@@ -13,11 +13,14 @@ build/
 .env
 *.env
 
-# Model weights (large binary files — store in cloud storage)
-ai-service/app/model/weights/
-
 # Dataset (download from Kaggle separately)
 datasets/
+ai-service/data/fruits-360/
+
+# Training artifacts (locais, não versionar)
+ai-service/.venv-train/
+ai-service/logs/
+ai-service/smoke_report.json
 ai-service/data/fruits-360/
 ai-service/data/**/
 !ai-service/data/README.md
